@@ -222,6 +222,15 @@ using that type name to decide which.
   for a complete one — re-run with a narrower `WHERE`/`LIMIT` for the
   rest.
 
+## Prebuilt binaries
+
+Each [release](https://github.com/hyhilman/headless-db-mcp/releases) has one archive per platform, with a `.sha256` file:
+Linux (static) and macOS, both for x86_64 and arm64.
+
+```bash
+curl -fsSL https://github.com/hyhilman/headless-db-mcp/releases/latest/download/db-headless-mcp-x86_64-unknown-linux-musl.tar.gz | tar xz
+```
+
 ## Running with Docker
 
 Build locally:
@@ -238,7 +247,7 @@ docker run -d --name db-headless-mcp \
 ```
 
 Or pull a tagged release from GHCR instead of building
-(`.github/workflows/docker-publish.yml` pushes one for every `v*` tag):
+(`.github/workflows/publish.yml` pushes one for every `v*` tag, for amd64 and arm64):
 
 ```bash
 docker pull ghcr.io/hyhilman/headless-db-mcp:<version>

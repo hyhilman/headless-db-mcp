@@ -1,0 +1,34 @@
+# Image for the prebuilt release binaries (.github/workflows/publish.yml).
+# The build context holds <arch>/db-headless-mcp, one per TARGETARCH. To build from source, use Dockerfile.
+
+FROM debian:bookworm-slim
+
+ARG TARGETARCH
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --system --create-home --shell /usr/sbin/nologin db-headless \
+    && mkdir -p /data \
+    && chown db-headless:db-headless /data
+
+COPY ${TARGETARCH}/db-headless-mcp /usr/local/bin/db-headless-mcp
+
+USER db-headless
+WORKDIR /home/db-headless
+VOLUME ["/data"]
+
+# DB_HEADLESS_MCP_TOKEN has no default here on purpose: the binary itself
+# refuses to start `--http` without it (see crates/server/src/main.rs). Pass
+# it at `docker run`/compose time from a secret store, never bake it in.
+# DB_HEADLESS_MASTER_KEY is likewise unset by default: connection profile
+# storage (save_connection_profile etc) stays disabled until an operator
+# opts in, same reasoning.
+ENV DB_HEADLESS_MCP_BIND=0.0.0.0:8787
+ENV DB_HEADLESS_DATA_DIR=/data
+ENV RUST_LOG=info
+
+EXPOSE 8787
+
+ENTRYPOINT ["db-headless-mcp"]
+CMD ["--http"]

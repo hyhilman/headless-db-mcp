@@ -3,7 +3,7 @@ name: Release
 # Trunk-based release: the version lives in one place ([workspace.package]
 # version in the root Cargo.toml). Bump that line in a PR; when the PR
 # merges to main this workflow creates the matching v<version> git tag and
-# builds the Docker image. Merges that don't change the version are a no-op
+# publishes the binaries and the Docker image (publish.yml). Merges that don't change the version are a no-op
 # (the tag already exists), so this is safe to run on every push to main.
 
 on:
@@ -52,13 +52,12 @@ jobs:
           echo "Created and pushed $tag."
           echo "created=true" >> "$GITHUB_OUTPUT"
 
-  docker:
+  publish:
     needs: tag
     if: needs.tag.outputs.created == 'true'
     permissions:
-      contents: read
-      packages: write
-    uses: ./.github/workflows/docker-image.yml
+      contents: write # the GitHub release
+      packages: write # the image
+    uses: ./.github/workflows/publish.yml
     with:
-      ref: v${{ needs.tag.outputs.version }}
       version: v${{ needs.tag.outputs.version }}
